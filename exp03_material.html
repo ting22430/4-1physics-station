@@ -1,3 +1,31 @@
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxAbZrcJfN_9xSjn2SyH0vX_iCQSsoQ3e9G1CcbtkKMRuVGqMIF-QnXhhiae0pm1JgK/exec";
+
+const urlParams = new URLSearchParams(window.location.search);
+const STUDENT_ID = urlParams.get('id') || localStorage.getItem('physics_student_id') || '未登入訪客';
+const ENTER_TIME = Date.now();
+
+const CURRENT_STATION = "LAB_03"; 
+
+function sendLog(actionType, detail, result = "INFO", attempt = 1) {
+  if (!GAS_URL.startsWith("http")) return;
+  const durationSec = Math.round((Date.now() - ENTER_TIME) / 1000);
+  
+  fetch(GAS_URL, {
+    method: "POST",
+    mode: "no-cors", 
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      timestamp: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
+      student_id: STUDENT_ID,
+      station_id: CURRENT_STATION,
+      action_type: actionType,
+      action_detail: detail,
+      result: result,
+      attempt_count: attempt,
+      duration_sec: durationSec
+    })
+  }).catch(e => console.warn("記錄傳送失敗:", e));
+}
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
