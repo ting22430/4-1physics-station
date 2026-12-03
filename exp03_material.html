@@ -199,6 +199,8 @@
     checkGatePasscode();
 
     function verifyGatePasscode() {
+      sendLog("UNLOCK_GATE", "輸入3D展間密碼解鎖成功", "SUCCESS");
+      
       const input = document.getElementById('gatePasscodeInput').value.trim().toUpperCase();
       if (input === REQUIRED_PASSCODE || input === "SCAN-3099") {
         playTone(523, 'sine', 0.1);
@@ -231,6 +233,8 @@
     let currentItem = null;
 
     function testItem(key) {
+      sendLog("SCAN_MATERIAL", `測試材料: ${currentItem.name}`, currentItem.isConductor ? "CONDUCTOR" : "INSULATOR");
+      
       currentItem = items[key];
       testedSet.add(key);
       document.getElementById('testedCount').innerText = testedSet.size;
@@ -275,6 +279,10 @@
     }
 
     function checkAnswer(idx) {
+      quizTry++;
+const labels = ["A.自由電子形成電流", "B.絕緣體無電子", "C.質子流動", "D.僅固體可導電"];
+sendLog("QUIZ_SUBMIT", labels[idx], idx === 0 ? "PASS" : "MISCONCEPTION", quizTry);
+      
       const btns = document.querySelectorAll('#quizOptions button');
       btns.forEach(b => b.classList.remove('border-emerald-400', 'border-rose-400', 'bg-emerald-950/60', 'bg-rose-950/60'));
       if (idx === 0) {
@@ -292,6 +300,8 @@
     }
 
     function copyKey(keyText) {
+      sendLog("COPY_KEY", `複製金鑰: ${keyText}`, "COMPLETED");
+      
       navigator.clipboard.writeText(keyText).then(() => {
         alert('✨ 金鑰代碼已複製：' + keyText + '\n趕快返回 3D 展間或前往認證終端機！');
       });
