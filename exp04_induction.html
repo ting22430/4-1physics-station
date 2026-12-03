@@ -32,16 +32,17 @@
         感應核心電源處於防護鎖定中。請先在 3D 展間尋找「避雷針與感應裝置」周邊的 4 位數驗證碼！
       </p>
 
-      <div class="w-full mt-5">
-        <input type="text" id="gatePasscodeInput" placeholder="請輸入 4 位數密碼 (如 1234)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-3 text-lg font-num font-black text-emerald-300 focus:border-emerald-400 outline-none uppercase tracking-widest shadow-inner">
+     <div class="w-full mt-5 flex flex-col gap-3">
+        <input type="text" id="gateStudentName" placeholder="請輸入班級座號姓名 (如 80501王小明)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-2.5 text-base font-bold text-white focus:border-cyan-400 outline-none shadow-inner">
+        <input type="text" id="gatePasscodeInput" placeholder="請輸入 4 位數密碼 (如 1234)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-3 text-lg font-num font-black text-cyan-300 focus:border-cyan-400 outline-none uppercase tracking-widest shadow-inner">
       </div>
 
-      <button onclick="verifyGatePasscode()" class="mt-4 w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-900 font-black rounded-2xl text-base shadow-lg transition-all flex items-center justify-center gap-2">
-        <i class="fa-solid fa-unlock-keyhole"></i> 解鎖靜電感應實驗台
+      <button onclick="verifyGatePasscode()" class="mt-4 w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-900 font-black rounded-2xl text-base shadow-lg transition-all flex items-center justify-center gap-2">
+        <i class="fa-solid fa-unlock-keyhole"></i> 解鎖啟動實驗台
       </button>
 
-      <div class="mt-3 text-[11px] text-slate-500 font-bold">
-        提示：請在 3D 展間尋找避雷針與感應核心旁的 4 位數編號
+      <div class="mt-3 text-[11px] text-slate-400 font-bold">
+        提示：請在 3D 展間尋找摩擦起電裝置上的 4 位數編號
       </div>
     </div>
   </div>
