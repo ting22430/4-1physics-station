@@ -444,10 +444,30 @@
 
     function copyKey(keyText) {
       sendLog("COPY_KEY", `複製金鑰: ${keyText}`, "COMPLETED");
+
+      const tempInput = document.createElement("input");
+      tempInput.value = keyText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      tempInput.setSelectionRange(0, 99999);
       
-      navigator.clipboard.writeText(keyText).then(() => {
-        alert('✨ 金鑰代碼已複製：' + keyText + '\n趕快返回 3D 展間或前往認證終端機！');
-      });
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (err) {
+        copied = false;
+      }
+      document.body.removeChild(tempInput);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(keyText).catch(() => {});
+      }
+
+      if (copied) {
+        alert('✅ 金鑰代碼已成功複製：' + keyText + '\n\n請關閉此視窗，前往「認證總控台」貼上（Ctrl+V）！');
+      } else {
+        window.prompt('📋 請按 Ctrl+C（或長按複製）下方的專屬金鑰代碼：', keyText);
+      }
     }
   </script>
 </body>
