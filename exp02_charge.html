@@ -179,6 +179,8 @@
     checkGatePasscode();
 
     function verifyGatePasscode() {
+      sendLog("UNLOCK_GATE", "輸入3D展間密碼解鎖成功", "SUCCESS");
+      
       const input = document.getElementById('gatePasscodeInput').value.trim().toUpperCase();
       if (input === REQUIRED_PASSCODE || input === "FORCE-8820") {
         playHum(523, 'sine');
@@ -353,6 +355,11 @@
     window.addEventListener('mouseup', () => { mobile.isDragging = false; });
 
     function verifyChargeQuiz() {
+      quizTry++;
+const detail = `同性選:${same} / 異性選:${diff}`;
+const isPass = (same === 'repel' && diff === 'attract');
+sendLog("QUIZ_SUBMIT", detail, isPass ? "PASS" : "MISCONCEPTION", quizTry);
+      
       const same = document.getElementById('ansSame').value;
       const diff = document.getElementById('ansDiff').value;
       if (same === 'repel' && diff === 'attract') {
@@ -369,6 +376,8 @@
     }
 
     function copyKey(keyText) {
+      sendLog("COPY_KEY", `複製金鑰: ${keyText}`, "COMPLETED");
+      
       navigator.clipboard.writeText(keyText).then(() => {
         alert('✨ 金鑰代碼已複製：' + keyText + '\n趕快返回 3D 展間或前往認證終端機！');
       });
