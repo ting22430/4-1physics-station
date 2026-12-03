@@ -20,7 +20,7 @@
 </head>
 <body class="bg-[#050b14] text-slate-100 min-h-screen flex flex-col select-none overflow-x-hidden scanline">
 
-  <!-- 3D 展間入場密碼鎖屏 (Lockout Gate) -->
+  <!-- 3D 展間入場密碼鎖屏 -->
   <div id="securityGateModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050b14]/95 backdrop-blur-md">
     <div class="bg-[#0a1526] border-2 border-cyan-400 rounded-3xl p-6 md:p-8 w-full max-w-md shadow-[0_0_60px_rgba(34,211,238,0.3)] text-center flex flex-col items-center">
       <div class="w-16 h-16 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 text-3xl mb-4 animate-pulse">
@@ -33,7 +33,11 @@
       </p>
 
       <div class="w-full mt-5 flex flex-col gap-3">
-        <input type="text" id="gateStudentName" placeholder="請輸入班級座號姓名 (如 80501王小明)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-2.5 text-base font-bold text-white focus:border-cyan-400 outline-none shadow-inner">
+        <div class="grid grid-cols-3 gap-2">
+          <input type="text" id="gateClass" placeholder="班級(805)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-2 py-2.5 text-sm font-bold text-white focus:border-cyan-400 outline-none shadow-inner">
+          <input type="number" id="gateSeat" placeholder="座號(01)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-2 py-2.5 text-sm font-bold text-white focus:border-cyan-400 outline-none font-num shadow-inner">
+          <input type="text" id="gateName" placeholder="姓名" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-2 py-2.5 text-sm font-bold text-white focus:border-cyan-400 outline-none shadow-inner">
+        </div>
         <input type="text" id="gatePasscodeInput" placeholder="請輸入 4 位數密碼 (如 1234)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-3 text-lg font-num font-black text-cyan-300 focus:border-cyan-400 outline-none uppercase tracking-widest shadow-inner">
       </div>
 
@@ -156,3 +160,338 @@
               <div class="text-sm font-num font-bold text-slate-300 mt-1">專屬認證金鑰：<span class="text-amber-300 font-black text-base select-all bg-amber-950/60 px-2 py-0.5 rounded-lg border border-amber-500/50">ELECTRONS-TRANSFER-01</span></div>
             </div>
           </div>
+          <button onclick="copyKey('ELECTRONS-TRANSFER-01')" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-900 rounded-2xl text-sm font-black font-num tracking-wider transition-all flex items-center gap-2 shadow-lg">
+            <i class="fa-regular fa-copy text-base"></i> 複製金鑰回展間
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxAbZrcJfN_9xSjn2SyH0vX_iCQSsoQ3e9G1CcbtkKMRuVGqMIF-QnXhhiae0pm1JgK/exec";
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    let STUDENT_CLASS = localStorage.getItem('physics_student_class') || '';
+    let STUDENT_SEAT = localStorage.getItem('physics_student_seat') || '';
+    let STUDENT_NAME = localStorage.getItem('physics_student_name') || '';
+    let STUDENT_ID = urlParams.get('id') || localStorage.getItem('physics_student_id') || '未登入訪客';
+    
+    const ENTER_TIME = Date.now();
+    const CURRENT_STATION = "LAB_01"; 
+
+    function sendLog(actionType, detail, result = "INFO", attempt = 1) {
+      if (!GAS_URL.startsWith("http")) return;
+      const durationSec = Math.round((Date.now() - ENTER_TIME) / 1000);
+      
+      fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors", 
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          timestamp: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
+          class_name: STUDENT_CLASS,
+          seat_num: STUDENT_SEAT,
+          student_name: STUDENT_NAME,
+          student_id: STUDENT_ID,
+          station_id: CURRENT_STATION,
+          action_type: actionType,
+          action_detail: detail,
+          result: result,
+          attempt_count: attempt,
+          duration_sec: durationSec
+        })
+      }).catch(e => console.warn("記錄傳送失敗:", e));
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type = 'sine', duration = 0.15) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    const REQUIRED_PASSCODE = "4101";
+
+    function checkGatePasscode() {
+      if (localStorage.getItem('physics_student_class')) document.getElementById('gateClass').value = localStorage.getItem('physics_student_class');
+      if (localStorage.getItem('physics_student_seat')) document.getElementById('gateSeat').value = localStorage.getItem('physics_student_seat');
+      if (localStorage.getItem('physics_student_name')) document.getElementById('gateName').value = localStorage.getItem('physics_student_name');
+
+      if (sessionStorage.getItem('lab01_unlocked') === 'true') {
+        document.getElementById('securityGateModal').classList.add('hidden');
+      }
+    }
+    checkGatePasscode();
+
+    function verifyGatePasscode() {
+      const clsVal = document.getElementById('gateClass').value.trim();
+      const seatRaw = document.getElementById('gateSeat').value.trim();
+      const nameVal = document.getElementById('gateName').value.trim();
+
+      if (!clsVal || !seatRaw || !nameVal) {
+        playTone(180, 'sawtooth', 0.25);
+        alert('⚠️ 請完整填寫「班級」、「座號」與「姓名」再解鎖喔！');
+        return;
+      }
+
+      const seatVal = seatRaw.padStart(2, '0');
+      const input = document.getElementById('gatePasscodeInput').value.trim().toUpperCase();
+      if (input === REQUIRED_PASSCODE || input === "RUB-4101") {
+        STUDENT_CLASS = clsVal;
+        STUDENT_SEAT = seatVal;
+        STUDENT_NAME = nameVal;
+        STUDENT_ID = `${clsVal}_${seatVal}_${nameVal}`;
+
+        localStorage.setItem('physics_student_class', STUDENT_CLASS);
+        localStorage.setItem('physics_student_seat', STUDENT_SEAT);
+        localStorage.setItem('physics_student_name', STUDENT_NAME);
+        localStorage.setItem('physics_student_id', STUDENT_ID);
+
+        sendLog("UNLOCK_GATE", "輸入3D展間密碼解鎖成功", "SUCCESS");
+        
+        playTone(523, 'sine', 0.1);
+        setTimeout(() => playTone(659, 'sine', 0.15), 100);
+        setTimeout(() => playTone(784, 'sine', 0.25), 200);
+        sessionStorage.setItem('lab01_unlocked', 'true');
+        document.getElementById('securityGateModal').classList.add('opacity-0', 'transition-opacity', 'duration-500');
+        setTimeout(() => {
+          document.getElementById('securityGateModal').classList.add('hidden');
+        }, 500);
+      } else {
+        playTone(180, 'sawtooth', 0.25);
+        alert('❌ 密碼錯誤！請先在 3D 展間尋找摩擦起電裝置上的 4 位數代碼。');
+      }
+    }
+
+    document.getElementById('gatePasscodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyGatePasscode();
+    });
+
+    let frictionCount = 0;
+    let isFrictionCompleted = false;
+    let woolECount = 10;
+    let balloonECount = 10;
+    let particles = [];
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = document.getElementById('experimentArea').getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor(startX, startY, targetX, targetY) {
+        this.x = startX;
+        this.y = startY;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.speed = 4 + Math.random() * 3;
+        this.radius = 6;
+        this.alpha = 1;
+      }
+      update() {
+        const dx = this.targetX - this.x;
+        const dy = this.targetY - this.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 5) {
+          this.x += (dx / dist) * this.speed;
+          this.y += (dy / dist) * this.speed;
+        } else {
+          this.alpha -= 0.05;
+        }
+      }
+      draw(c) {
+        c.save();
+        c.globalAlpha = Math.max(0, this.alpha);
+        c.fillStyle = '#38bdf8';
+        c.shadowColor = '#0284c7';
+        c.shadowBlur = 10;
+        c.beginPath();
+        c.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#ffffff';
+        c.font = 'bold 11px Fredoka, sans-serif';
+        c.fillText('e⁻', this.x - 6, this.y - 7);
+        c.restore();
+      }
+    }
+
+    function animLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, idx) => {
+        p.update();
+        p.draw(ctx);
+        if (p.alpha <= 0) particles.splice(idx, 1);
+      });
+      requestAnimationFrame(animLoop);
+    }
+    animLoop();
+
+    function spawnElectrons(fromX, fromY, toX, toY) {
+      for (let i = 0; i < 7; i++) {
+        particles.push(new Particle(
+          fromX + (Math.random() - 0.5) * 35,
+          fromY + (Math.random() - 0.5) * 45,
+          toX + (Math.random() - 0.5) * 60,
+          toY + (Math.random() - 0.5) * 80
+        ));
+      }
+    }
+
+    const wool = document.getElementById('woolObj');
+    const balloon = document.getElementById('balloonObj');
+    let isDragging = false;
+    let rubDistance = 0;
+
+    wool.addEventListener('mousedown', startDrag);
+    wool.addEventListener('touchstart', startDrag, { passive: false });
+    window.addEventListener('mousemove', onDrag);
+    window.addEventListener('touchmove', onDrag, { passive: false });
+    window.addEventListener('mouseup', endDrag);
+    window.addEventListener('touchend', endDrag);
+
+    function startDrag(e) {
+      if (isFrictionCompleted) return;
+      isDragging = true;
+    }
+
+    function onDrag(e) {
+      if (!isDragging || isFrictionCompleted) return;
+      if (e.touches) e.preventDefault();
+      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      const parentRect = document.getElementById('experimentArea').getBoundingClientRect();
+      let left = clientX - parentRect.left - (wool.offsetWidth / 2);
+      let top = clientY - parentRect.top - (wool.offsetHeight / 2);
+
+      left = Math.max(10, Math.min(parentRect.width - wool.offsetWidth - 10, left));
+      top = Math.max(10, Math.min(parentRect.height - wool.offsetHeight - 10, top));
+      wool.style.left = left + 'px';
+      wool.style.top = top + 'px';
+
+      const wRect = wool.getBoundingClientRect();
+      const bRect = balloon.getBoundingClientRect();
+      const isTouching = !(wRect.right < bRect.left || wRect.left > bRect.right || wRect.bottom < bRect.top || wRect.top > bRect.bottom);
+
+      if (isTouching) {
+        rubDistance += Math.abs(e.movementX || 2) + Math.abs(e.movementY || 2);
+        if (rubDistance > 130) {
+          rubDistance = 0;
+          registerFrictionCycle(wRect, bRect);
+        }
+      }
+    }
+
+    function endDrag() { isDragging = false; }
+
+    function registerFrictionCycle(wRect, bRect) {
+      if (frictionCount >= 3) return;
+      frictionCount++;
+      
+      sendLog("FRICTION_RUB", `完成第 ${frictionCount} 次摩擦`, "PROGRESS");
+      
+      playTone(450 + frictionCount * 120, 'sawtooth', 0.2);
+
+      document.getElementById('pip-' + frictionCount).className = 'w-8 h-3.5 rounded-full bg-cyan-400 shadow-[0_0_12px_#22d3ee] transition-all duration-300';
+
+      woolECount -= 2;
+      balloonECount += 2;
+      document.getElementById('woolE').innerText = woolECount;
+      document.getElementById('balloonE').innerText = balloonECount;
+
+      spawnElectrons(wRect.right - 20, wRect.top + wRect.height / 2, bRect.left + 40, bRect.top + bRect.height / 2);
+
+      updateChargeLabels();
+
+      if (frictionCount >= 3) {
+        isFrictionCompleted = true;
+        playTone(660, 'sine', 0.3);
+        setTimeout(() => playTone(880, 'sine', 0.4), 200);
+        document.getElementById('quizSection').classList.remove('hidden');
+        document.getElementById('instructionText').innerHTML = '🎉 <span class="text-emerald-300 font-black">摩擦完成！快往下看看你發現了什麼微觀秘密！</span>';
+        document.getElementById('quizSection').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function updateChargeLabels() {
+      const woolDiff = 10 - woolECount;
+      const wStatus = document.getElementById('woolChargeStatus');
+      if (woolDiff > 0) {
+        wStatus.innerText = `帶正電 (+${woolDiff}) ⚡`;
+        wStatus.className = 'mt-2 text-sm font-bold text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-lg text-center';
+      }
+
+      const balloonDiff = balloonECount - 10;
+      const bStatus = document.getElementById('balloonChargeStatus');
+      if (balloonDiff > 0) {
+        bStatus.innerText = `帶負電 (-${balloonDiff}) ⚡`;
+        bStatus.className = 'mt-2 text-sm font-bold text-cyan-300 bg-cyan-950/80 px-2 py-0.5 rounded-lg text-center';
+      }
+    }
+    
+    let quizTry = 0;
+    
+    function checkAnswer(idx) {
+      quizTry++;
+      const labels = ["A.質子跳到毛布", "B.電子從毛布到氣球", "C.正電荷憑空產生", "D.氣球弄丟質子"];
+      sendLog("QUIZ_SUBMIT", labels[idx], idx === 1 ? "PASS" : "MISCONCEPTION", quizTry);
+      
+      const btns = document.querySelectorAll('#quizOptions button');
+      btns.forEach(b => b.classList.remove('border-emerald-400', 'border-rose-400', 'bg-emerald-950/60', 'bg-rose-950/60'));
+      if (idx === 1) {
+        btns[idx].classList.add('border-emerald-400', 'bg-emerald-950/60');
+        playTone(523, 'sine', 0.15);
+        setTimeout(() => playTone(659, 'sine', 0.15), 100);
+        setTimeout(() => playTone(784, 'sine', 0.3), 200);
+        document.getElementById('clueCard').classList.remove('hidden');
+        localStorage.setItem('lab01_completed', 'true');
+        localStorage.setItem('lab01_key', 'ELECTRONS-TRANSFER-01');
+      } else {
+        btns[idx].classList.add('border-rose-400', 'bg-rose-950/60');
+        playTone(220, 'sawtooth', 0.25);
+      }
+    }
+
+    function copyKey(keyText) {
+      sendLog("COPY_KEY", `複製金鑰: ${keyText}`, "COMPLETED");
+      
+      navigator.clipboard.writeText(keyText).then(() => {
+        alert('✨ 金鑰代碼已複製：' + keyText + '\n趕快返回 3D 展間或前往認證終端機！');
+      });
+    }
+
+    function resetLab() {
+      frictionCount = 0;
+      isFrictionCompleted = false;
+      woolECount = 10;
+      balloonECount = 10;
+      document.getElementById('woolE').innerText = '10';
+      document.getElementById('balloonE').innerText = '10';
+      document.getElementById('woolChargeStatus').innerText = '電中性 ⚖️';
+      document.getElementById('woolChargeStatus').className = 'mt-2 text-sm font-bold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-lg text-center';
+      document.getElementById('balloonChargeStatus').innerText = '電中性 ⚖️';
+      document.getElementById('balloonChargeStatus').className = 'mt-2 text-sm font-bold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-lg text-center';
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('pip-' + i).className = 'w-8 h-3.5 rounded-full bg-slate-700 transition-all duration-300';
+      }
+      document.getElementById('quizSection').classList.add('hidden');
+      document.getElementById('clueCard').classList.add('hidden');
+      wool.style.left = '';
+      wool.style.top = '';
+    }
+  </script>
+</body>
+</html>
