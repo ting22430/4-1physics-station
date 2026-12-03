@@ -34,13 +34,37 @@
   </header>
 
   <main class="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6">
+    <!-- 研究員身分確認卡片（自動帶入 + 支援 CC 展間手動補填） -->
+    <div class="bg-slate-900/90 border-2 border-cyan-500/40 rounded-3xl p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-sm font-bold text-cyan-300 flex items-center gap-2">
+          <i class="fa-solid fa-id-card text-base"></i> 研究員基本資料（請確認或填寫）
+        </span>
+        <span class="text-xs font-bold text-slate-400" id="syncStatusText">檢查自動帶入紀錄...</span>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">班級</label>
+          <input type="text" id="termClass" placeholder="如 805" class="w-full text-center bg-slate-800 border-2 border-slate-700 rounded-xl px-3 py-2 text-base font-bold text-white focus:border-cyan-400 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">座號</label>
+          <input type="number" id="termSeat" placeholder="如 01" class="w-full text-center bg-slate-800 border-2 border-slate-700 rounded-xl px-3 py-2 text-base font-num font-bold text-white focus:border-cyan-400 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">姓名</label>
+          <input type="text" id="termName" placeholder="請輸入姓名" class="w-full text-center bg-slate-800 border-2 border-slate-700 rounded-xl px-3 py-2 text-base font-bold text-white focus:border-cyan-400 outline-none">
+        </div>
+      </div>
+    </div>
+
     <!-- 進度卡片 -->
     <div class="bg-slate-900/90 border-2 border-slate-800 rounded-3xl p-5 shadow-xl">
       <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
         <span class="text-sm font-bold text-cyan-300 flex items-center gap-2">
           <i class="fa-solid fa-list-check text-base"></i> 實驗完成進度檢查
         </span>
-        <span class="text-sm font-bold text-slate-400" id="progressSummary">檢查中...</span>
+        <span class="text-xs md:text-sm font-bold text-slate-400" id="progressSummary">若在 3D 展間開啟，請直接於下方貼上 4 把金鑰</span>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm font-bold">
         <div id="status-lab01" class="p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/40 flex items-center justify-between">
@@ -72,19 +96,19 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-slate-900/80 p-3.5 rounded-2xl border-2 border-slate-800">
             <label class="block text-xs font-bold text-slate-300 mb-1.5">🔑 LAB 01 金鑰代碼：</label>
-            <input type="text" id="key01" placeholder="請輸入 LAB 01 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
+            <input type="text" id="key01" placeholder="請貼上 LAB 01 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
           </div>
           <div class="bg-slate-900/80 p-3.5 rounded-2xl border-2 border-slate-800">
             <label class="block text-xs font-bold text-slate-300 mb-1.5">🔑 LAB 02 金鑰代碼：</label>
-            <input type="text" id="key02" placeholder="請輸入 LAB 02 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
+            <input type="text" id="key02" placeholder="請貼上 LAB 02 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
           </div>
           <div class="bg-slate-900/80 p-3.5 rounded-2xl border-2 border-slate-800">
             <label class="block text-xs font-bold text-slate-300 mb-1.5">🔑 LAB 03 金鑰代碼：</label>
-            <input type="text" id="key03" placeholder="請輸入 LAB 03 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
+            <input type="text" id="key03" placeholder="請貼上 LAB 03 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
           </div>
           <div class="bg-slate-900/80 p-3.5 rounded-2xl border-2 border-slate-800">
             <label class="block text-xs font-bold text-slate-300 mb-1.5">🔑 LAB 04 金鑰代碼：</label>
-            <input type="text" id="key04" placeholder="請輸入 LAB 04 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
+            <input type="text" id="key04" placeholder="請貼上 LAB 04 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
           </div>
         </div>
       </div>
@@ -146,6 +170,9 @@
           請全體研究員立刻返回 3D 展間前往能源控制區：<br>
           👉 <span class="text-yellow-300 font-black underline">MISSION 1｜修復電路系統</span>
         </div>
+        <div class="mt-3 pt-2 border-t border-rose-500/40 text-xs font-num text-amber-300">
+          緊急通行碼：<span class="font-black text-sm select-all bg-black/60 px-2 py-0.5 rounded">CLEARANCE-LV1-CIRCUIT-FAIL</span>
+        </div>
       </div>
       <button onclick="copyClearanceCode()" class="mt-6 w-full py-4 bg-white hover:bg-slate-100 text-rose-900 font-black rounded-2xl text-base tracking-wider transition-all flex items-center justify-center gap-2 shadow-xl">
         <i class="fa-solid fa-key text-lg"></i> 複製緊急通行碼並前往 MISSION 1
@@ -157,13 +184,30 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxAbZrcJfN_9xSjn2SyH0vX_iCQSsoQ3e9G1CcbtkKMRuVGqMIF-QnXhhiae0pm1JgK/exec";
     const urlParams = new URLSearchParams(window.location.search);
     
-    const STUDENT_CLASS = localStorage.getItem('physics_student_class') || '';
-    const STUDENT_SEAT = localStorage.getItem('physics_student_seat') || '';
-    const STUDENT_NAME = localStorage.getItem('physics_student_name') || '';
-    const STUDENT_ID = urlParams.get('id') || localStorage.getItem('physics_student_id') || '未登入訪客';
+    let STUDENT_CLASS = localStorage.getItem('physics_student_class') || '';
+    let STUDENT_SEAT = localStorage.getItem('physics_student_seat') || '';
+    let STUDENT_NAME = localStorage.getItem('physics_student_name') || '';
+    let STUDENT_ID = urlParams.get('id') || localStorage.getItem('physics_student_id') || '未登入訪客';
     
     const ENTER_TIME = Date.now();
     const CURRENT_STATION = "TERMINAL_LV1"; 
+
+    // 初始化帶入研究員資料
+    function initResearcherProfile() {
+      if (STUDENT_CLASS) document.getElementById('termClass').value = STUDENT_CLASS;
+      if (STUDENT_SEAT) document.getElementById('termSeat').value = STUDENT_SEAT;
+      if (STUDENT_NAME) document.getElementById('termName').value = STUDENT_NAME;
+
+      const statusEl = document.getElementById('syncStatusText');
+      if (STUDENT_CLASS && STUDENT_NAME) {
+        statusEl.innerText = '✅ 已自動讀取研究員資料';
+        statusEl.className = 'text-xs font-bold text-emerald-400';
+      } else {
+        statusEl.innerText = '⚠️ 展間獨立視窗模式，請手動填寫上方三格';
+        statusEl.className = 'text-xs font-bold text-amber-300';
+      }
+    }
+    initResearcherProfile();
 
     function sendLog(actionType, detail, result = "INFO", attempt = 1) {
       if (!GAS_URL.startsWith("http")) return;
@@ -199,4 +243,169 @@
       gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
       osc.connect(gain);
-      gain
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playAlarmSound() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      for (let i = 0; i < 4; i++) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(800, now + i * 0.4);
+        osc.frequency.linearRampToValueAtTime(400, now + i * 0.4 + 0.35);
+        gain.gain.setValueAtTime(0.12, now + i * 0.4);
+        gain.gain.linearRampToValueAtTime(0.01, now + i * 0.4 + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.4);
+        osc.stop(now + i * 0.4 + 0.38);
+      }
+    }
+
+    function checkStoredProgress() {
+      const labs = ['lab01', 'lab02', 'lab03', 'lab04'];
+      let completedCount = 0;
+      labs.forEach((l, idx) => {
+        const isDone = localStorage.getItem(`${l}_completed`) === 'true';
+        const box = document.getElementById(`status-${l}`);
+        if (isDone) {
+          completedCount++;
+          box.className = 'p-3.5 rounded-2xl border-2 border-emerald-500/60 bg-emerald-950/40 text-emerald-300 flex items-center justify-between font-bold';
+          box.querySelector('i').className = 'fa-solid fa-check-circle text-emerald-400 text-lg';
+          const storedKey = localStorage.getItem(`${l}_key`);
+          if (storedKey) {
+            document.getElementById(`key0${idx + 1}`).value = storedKey;
+          }
+        }
+      });
+      if (completedCount > 0) {
+        document.getElementById('progressSummary').innerText = `已自動帶入 ${completedCount} / 4 項實驗紀錄`;
+      }
+    }
+    checkStoredProgress();
+
+    let verifyTry = 0;
+
+    function verifyCredentials() {
+      // 先檢查並更新研究員班級座號姓名
+      const clsVal = document.getElementById('termClass').value.trim();
+      const seatRaw = document.getElementById('termSeat').value.trim();
+      const nameVal = document.getElementById('termName').value.trim();
+
+      if (!clsVal || !seatRaw || !nameVal) {
+        playBeep(220, 0.3, 'sawtooth');
+        alert('⚠️ 請先在最上方填寫你的「班級」、「座號」與「姓名」，才能登記認證紀錄喔！');
+        return;
+      }
+
+      STUDENT_CLASS = clsVal;
+      STUDENT_SEAT = seatRaw.padStart(2, '0');
+      STUDENT_NAME = nameVal;
+      STUDENT_ID = `${STUDENT_CLASS}_${STUDENT_SEAT}_${STUDENT_NAME}`;
+
+      localStorage.setItem('physics_student_class', STUDENT_CLASS);
+      localStorage.setItem('physics_student_seat', STUDENT_SEAT);
+      localStorage.setItem('physics_student_name', STUDENT_NAME);
+      localStorage.setItem('physics_student_id', STUDENT_ID);
+
+      const k1 = document.getElementById('key01').value.trim().toUpperCase();
+      const k2 = document.getElementById('key02').value.trim().toUpperCase();
+      const k3 = document.getElementById('key03').value.trim().toUpperCase();
+      const k4 = document.getElementById('key04').value.trim().toUpperCase();
+
+      const a1 = document.getElementById('ans1').value.trim();
+      const a2 = document.getElementById('ans2').value.trim();
+      const a3 = document.getElementById('ans3').value.trim();
+      const a4 = document.getElementById('ans4').value.trim();
+
+      const keysValid = (
+        k1 === 'ELECTRONS-TRANSFER-01' &&
+        k2 === 'COULOMB-ATTRACT-REPEL-02' &&
+        k3 === 'FREE-ELECTRONS-FLOW-03' &&
+        k4 === 'INDUCTION-NEAR-OPPOSITE-04'
+      );
+
+      const ans1Valid = a1.includes('負') || a1.toLowerCase().includes('negative') || a1 === '-';
+      const ans2Valid = a2.includes('吸');
+      const ans3Valid = a3.includes('導');
+      const ans4Valid = a4.includes('正') || a4.toLowerCase().includes('positive') || a4 === '+';
+
+      verifyTry++;
+      const summary = `氣球:${a1} | 電荷:${a2} | 金屬:${a3} | 感應:${a4}`;
+      if (keysValid && ans1Valid && ans2Valid && ans3Valid && ans4Valid) {
+        sendLog("FINAL_TERMINAL", summary, "ACCESS_GRANTED", verifyTry);
+      } else {
+        sendLog("FINAL_TERMINAL", summary, keysValid ? "ANS_ERROR" : "KEY_ERROR", verifyTry);
+      }
+
+      if (!keysValid) {
+        playBeep(220, 0.3, 'sawtooth');
+        alert('💡 金鑰代碼填寫不完整或有誤喔！請回各實驗室確認金鑰。');
+        return;
+      }
+
+      if (!ans1Valid || !ans2Valid || !ans3Valid || !ans4Valid) {
+        playBeep(220, 0.3, 'sawtooth');
+        alert('💡 研究發現的答案不太對喔！請檢查四個填空是否符合實驗觀察。');
+        return;
+      }
+
+      triggerAccessSequence();
+    }
+
+    function triggerAccessSequence() {
+      playBeep(523, 0.15);
+      setTimeout(() => playBeep(659, 0.15), 120);
+      setTimeout(() => playBeep(784, 0.15), 240);
+      setTimeout(() => playBeep(1046, 0.4), 360);
+
+      const modal = document.getElementById('overlayModal');
+      const grantedCard = document.getElementById('grantedCard');
+      const alarmCard = document.getElementById('alarmCard');
+
+      modal.classList.remove('hidden');
+      grantedCard.classList.remove('hidden');
+      alarmCard.classList.add('hidden');
+
+      setTimeout(() => {
+        grantedCard.classList.add('hidden');
+        alarmCard.classList.remove('hidden');
+        playAlarmSound();
+      }, 2000);
+    }
+
+    function copyClearanceCode() {
+      const code = 'CLEARANCE-LV1-CIRCUIT-FAIL';
+      sendLog("COPY_KEY", `複製緊急通行碼: ${code}`, "COMPLETED");
+
+      const tempInput = document.createElement("input");
+      tempInput.value = code;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      tempInput.setSelectionRange(0, 99999);
+
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (err) {
+        copied = false;
+      }
+      document.body.removeChild(tempInput);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+
+      if (copied) {
+        alert('🚨 緊急通行碼已複製：' + code + '\n\n快回 3D 展間點擊前方閃電大門貼上通行碼！');
+      } else {
+        window.prompt('🚨 請按 Ctrl+C 複製下方的緊急通行碼，再前往前方閃電大門：', code);
+      }
+    }
+  </script>
+</body>
+</html>
