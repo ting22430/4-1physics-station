@@ -20,7 +20,7 @@
 </head>
 <body class="bg-[#050b14] text-slate-100 min-h-screen flex flex-col select-none overflow-x-hidden scanline">
 
-  <!-- 3D 展間入場密碼鎖屏 (Lockout Gate) -->
+  <!-- 3D 展間入場密碼鎖屏 -->
   <div id="securityGateModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050b14]/95 backdrop-blur-md">
     <div class="bg-[#0f0e24] border-2 border-violet-400 rounded-3xl p-6 md:p-8 w-full max-w-md shadow-[0_0_60px_rgba(167,139,250,0.3)] text-center flex flex-col items-center">
       <div class="w-16 h-16 rounded-2xl bg-violet-500/20 border-2 border-violet-400 flex items-center justify-center text-violet-300 text-3xl mb-4 animate-pulse">
@@ -33,7 +33,11 @@
       </p>
 
       <div class="w-full mt-5 flex flex-col gap-3">
-        <input type="text" id="gateStudentName" placeholder="請輸入班級座號姓名 (如 80501王小明)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-2.5 text-base font-bold text-white focus:border-violet-400 outline-none shadow-inner">
+        <div class="grid grid-cols-3 gap-2">
+          <input type="text" id="gateClass" placeholder="班級(805)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-2 py-2.5 text-sm font-bold text-white focus:border-violet-400 outline-none shadow-inner">
+          <input type="number" id="gateSeat" placeholder="座號(01)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-2 py-2.5 text-sm font-bold text-white focus:border-violet-400 outline-none font-num shadow-inner">
+          <input type="text" id="gateName" placeholder="姓名" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-2 py-2.5 text-sm font-bold text-white focus:border-violet-400 outline-none shadow-inner">
+        </div>
         <input type="text" id="gatePasscodeInput" placeholder="請輸入 4 位數密碼 (如 1234)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-3 text-lg font-num font-black text-violet-300 focus:border-violet-400 outline-none uppercase tracking-widest shadow-inner">
       </div>
 
@@ -156,7 +160,12 @@
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxAbZrcJfN_9xSjn2SyH0vX_iCQSsoQ3e9G1CcbtkKMRuVGqMIF-QnXhhiae0pm1JgK/exec";
     const urlParams = new URLSearchParams(window.location.search);
+    
+    let STUDENT_CLASS = localStorage.getItem('physics_student_class') || '';
+    let STUDENT_SEAT = localStorage.getItem('physics_student_seat') || '';
+    let STUDENT_NAME = localStorage.getItem('physics_student_name') || '';
     let STUDENT_ID = urlParams.get('id') || localStorage.getItem('physics_student_id') || '未登入訪客';
+    
     const ENTER_TIME = Date.now();
     const CURRENT_STATION = "LAB_02"; 
 
@@ -170,6 +179,9 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           timestamp: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
+          class_name: STUDENT_CLASS,
+          seat_num: STUDENT_SEAT,
+          student_name: STUDENT_NAME,
           student_id: STUDENT_ID,
           station_id: CURRENT_STATION,
           action_type: actionType,
@@ -196,14 +208,13 @@
       osc.stop(audioCtx.currentTime + 0.2);
     }
 
-    // 3D 展間入場密碼驗證
     const REQUIRED_PASSCODE = "8820";
 
     function checkGatePasscode() {
-      const savedName = localStorage.getItem('physics_student_id');
-      if (savedName) {
-        document.getElementById('gateStudentName').value = savedName;
-      }
+      if (localStorage.getItem('physics_student_class')) document.getElementById('gateClass').value = localStorage.getItem('physics_student_class');
+      if (localStorage.getItem('physics_student_seat')) document.getElementById('gateSeat').value = localStorage.getItem('physics_student_seat');
+      if (localStorage.getItem('physics_student_name')) document.getElementById('gateName').value = localStorage.getItem('physics_student_name');
+
       if (sessionStorage.getItem('lab02_unlocked') === 'true') {
         document.getElementById('securityGateModal').classList.add('hidden');
       }
@@ -211,17 +222,29 @@
     checkGatePasscode();
 
     function verifyGatePasscode() {
-      const nameVal = document.getElementById('gateStudentName').value.trim();
-      if (!nameVal) {
+      const clsVal = document.getElementById('gateClass').value.trim();
+      const seatRaw = document.getElementById('gateSeat').value.trim();
+      const nameVal = document.getElementById('gateName').value.trim();
+
+      if (!clsVal || !seatRaw || !nameVal) {
         playHum(180, 'sawtooth');
-        alert('⚠️ 請先填寫你的「班級座號姓名」再解鎖喔！');
+        alert('⚠️ 請完整填寫「班級」、「座號」與「姓名」再解鎖喔！');
         return;
       }
 
+      const seatVal = seatRaw.padStart(2, '0');
       const input = document.getElementById('gatePasscodeInput').value.trim().toUpperCase();
       if (input === REQUIRED_PASSCODE || input === "FORCE-8820") {
-        localStorage.setItem('physics_student_id', nameVal);
-        STUDENT_ID = nameVal;
+        STUDENT_CLASS = clsVal;
+        STUDENT_SEAT = seatVal;
+        STUDENT_NAME = nameVal;
+        STUDENT_ID = `${clsVal}_${seatVal}_${nameVal}`;
+
+        localStorage.setItem('physics_student_class', STUDENT_CLASS);
+        localStorage.setItem('physics_student_seat', STUDENT_SEAT);
+        localStorage.setItem('physics_student_name', STUDENT_NAME);
+        localStorage.setItem('physics_student_id', STUDENT_ID);
+
         sendLog("UNLOCK_GATE", "輸入3D展間密碼解鎖成功", "SUCCESS");
         
         playHum(523, 'sine');
@@ -271,3 +294,161 @@
       mobile.y = height * 0.5;
       playHum(type === 'positive' ? 520 : 380, 'triangle');
     }
+
+    function toggleCore() {
+      core.charge = -core.charge;
+      document.getElementById('coreLabel').innerText = core.charge > 0 ? '+ 正電' : '- 負電';
+      document.getElementById('coreLabel').className = core.charge > 0 ? 'text-rose-400 text-base font-black' : 'text-cyan-400 text-base font-black';
+      playHum(core.charge > 0 ? 600 : 320, 'sine');
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+
+      const dx = mobile.x - core.x;
+      const dy = mobile.y - core.y;
+      const dist = Math.hypot(dx, dy);
+      const isRepel = (core.charge * mobile.charge) > 0;
+
+      ctx.beginPath();
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = isRepel ? 'rgba(244,63,94,0.45)' : 'rgba(56,189,248,0.45)';
+      ctx.moveTo(core.x, core.y);
+      ctx.lineTo(mobile.x, mobile.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.save();
+      ctx.shadowColor = core.charge > 0 ? '#f43f5e' : '#06b6d4';
+      ctx.shadowBlur = 25;
+      ctx.fillStyle = core.charge > 0 ? '#e11d48' : '#0891b2';
+      ctx.beginPath();
+      ctx.arc(core.x, core.y, core.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 30px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(core.charge > 0 ? '+' : '−', core.x, core.y);
+
+      ctx.save();
+      ctx.shadowColor = mobile.charge > 0 ? '#f43f5e' : '#06b6d4';
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = mobile.charge > 0 ? '#f43f5e' : '#06b6d4';
+      ctx.beginPath();
+      ctx.arc(mobile.x, mobile.y, mobile.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(mobile.charge > 0 ? '+' : '−', mobile.x, mobile.y);
+
+      if (!mobile.isDragging) {
+        if (isRepel && dist < 230) {
+          mobile.x += (dx / dist) * 2.2;
+          mobile.y += (dy / dist) * 2.2;
+        } else if (!isRepel && dist > 90 && dist < 280) {
+          mobile.x -= (dx / dist) * 1.8;
+          mobile.y -= (dy / dist) * 1.8;
+        }
+      }
+
+      mobile.x = Math.max(mobile.radius + 15, Math.min(width - mobile.radius - 15, mobile.x));
+      mobile.y = Math.max(mobile.radius + 15, Math.min(height - mobile.radius - 15, mobile.y));
+
+      const forceLbl = document.getElementById('forceLabel');
+      if (dist < 280) {
+        forceLbl.innerText = isRepel ? '相互排斥！(← 推開 →)' : '相互吸引！(→ 吸住 ←)';
+        forceLbl.className = isRepel ? 'text-rose-400 text-base font-black' : 'text-cyan-300 text-base font-black';
+        checkCombo(core.charge, mobile.charge);
+      } else {
+        forceLbl.innerText = '距離稍遠，快靠近一點～';
+        forceLbl.className = 'text-slate-400 text-sm font-bold';
+      }
+
+      requestAnimationFrame(render);
+    }
+    render();
+
+    function checkCombo(cQ, mQ) {
+      if (cQ > 0 && mQ > 0) markBadge('badge-pp');
+      if (cQ > 0 && mQ < 0) markBadge('badge-pn');
+      if (cQ < 0 && mQ > 0) markBadge('badge-np');
+      if (cQ < 0 && mQ < 0) markBadge('badge-nn');
+    }
+
+    function markBadge(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.className = 'px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-400 shadow font-bold';
+      }
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (Math.hypot(mx - core.x, my - core.y) < core.radius) {
+        toggleCore();
+        return;
+      }
+      if (Math.hypot(mx - mobile.x, my - mobile.y) < mobile.radius * 1.8) {
+        mobile.isDragging = true;
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!mobile.isDragging) return;
+      const rect = canvas.getBoundingClientRect();
+      mobile.x = e.clientX - rect.left;
+      mobile.y = e.clientY - rect.top;
+    });
+
+    window.addEventListener('mouseup', () => { mobile.isDragging = false; });
+
+    let quizTry = 0;
+
+    function verifyChargeQuiz() {
+      const same = document.getElementById('ansSame').value;
+      const diff = document.getElementById('ansDiff').value;
+      const isPass = (same === 'repel' && diff === 'attract');
+
+      quizTry++;
+      const detail = `同性選:${same || '未選'} / 異性選:${diff || '未選'}`;
+      sendLog("QUIZ_SUBMIT", detail, isPass ? "PASS" : "MISCONCEPTION", quizTry);
+
+      if (isPass) {
+        playHum(523, 'sine');
+        setTimeout(() => playHum(659, 'sine'), 100);
+        setTimeout(() => playHum(784, 'sine'), 200);
+        document.getElementById('clueCard').classList.remove('hidden');
+        localStorage.setItem('lab02_completed', 'true');
+        localStorage.setItem('lab02_key', 'COULOMB-ATTRACT-REPEL-02');
+      } else {
+        playHum(180, 'sawtooth');
+        alert('💡 答案不太對喔！想想看剛剛同色球靠近時是分開還是吸在一起？');
+      }
+    }
+
+    function copyKey(keyText) {
+      sendLog("COPY_KEY", `複製金鑰: ${keyText}`, "COMPLETED");
+      
+      navigator.clipboard.writeText(keyText).then(() => {
+        alert('✨ 金鑰代碼已複製：' + keyText + '\n趕快返回 3D 展間或前往認證終端機！');
+      });
+    }
+  </script>
+</body>
+</html>
