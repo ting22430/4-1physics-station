@@ -28,10 +28,8 @@
       <span class="text-sm font-num tracking-wider text-cyan-300 font-bold uppercase bg-cyan-950/80 px-2.5 py-1 rounded-full border border-cyan-500/40">TERMINAL // LV1</span>
       <h1 class="text-xl md:text-2xl font-black text-white tracking-wide">🔐 靜電學研究員認證總控台</h1>
     </div>
-    <div class="flex items-center gap-2">
-      <button onclick="autoFillTestData()" class="px-4 py-2 rounded-2xl bg-slate-800 border-2 border-slate-700 text-sm font-bold hover:border-cyan-400 text-slate-200 transition-all shadow">
-        <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> 一鍵幫我填寫（測試用）
-      </button>
+    <div class="text-xs md:text-sm font-bold text-cyan-300/80 bg-cyan-950/50 px-3.5 py-1.5 rounded-2xl border border-cyan-500/30">
+      <i class="fa-solid fa-shield-halved mr-1"></i> LEVEL 1 資格審核系統
     </div>
   </header>
 
@@ -74,19 +72,19 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-slate-900/80 p-3.5 rounded-2xl border-2 border-slate-800">
             <label class="block text-xs font-bold text-slate-300 mb-1.5">🔑 LAB 01 金鑰代碼：</label>
-            <input type="text" id="key01" placeholder="ELECTRONS-TRANSFER-01" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
+            <input type="text" id="key01" placeholder="請輸入 LAB 01 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
           </div>
           <div class="bg-slate-900/80 p-3.5 rounded-2xl border-2 border-slate-800">
             <label class="block text-xs font-bold text-slate-300 mb-1.5">🔑 LAB 02 金鑰代碼：</label>
-            <input type="text" id="key02" placeholder="COULOMB-ATTRACT-REPEL-02" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
+            <input type="text" id="key02" placeholder="請輸入 LAB 02 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
           </div>
           <div class="bg-slate-900/80 p-3.5 rounded-2xl border-2 border-slate-800">
             <label class="block text-xs font-bold text-slate-300 mb-1.5">🔑 LAB 03 金鑰代碼：</label>
-            <input type="text" id="key03" placeholder="FREE-ELECTRONS-FLOW-03" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
+            <input type="text" id="key03" placeholder="請輸入 LAB 03 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
           </div>
           <div class="bg-slate-900/80 p-3.5 rounded-2xl border-2 border-slate-800">
             <label class="block text-xs font-bold text-slate-300 mb-1.5">🔑 LAB 04 金鑰代碼：</label>
-            <input type="text" id="key04" placeholder="INDUCTION-NEAR-OPPOSITE-04" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
+            <input type="text" id="key04" placeholder="請輸入 LAB 04 獲得的金鑰" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-2.5 text-base font-num font-bold text-amber-300 focus:border-amber-400 outline-none uppercase">
           </div>
         </div>
       </div>
@@ -99,19 +97,19 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-slate-900/80 p-4 rounded-2xl border-2 border-slate-800">
             <label class="block text-sm font-bold text-slate-200 mb-2">1. 摩擦後氣球帶：</label>
-            <input type="text" id="ans1" placeholder="例如：負電" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-base font-bold text-cyan-200 focus:border-cyan-400 outline-none">
+            <input type="text" id="ans1" placeholder="請填入電性" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-base font-bold text-cyan-200 focus:border-cyan-400 outline-none">
           </div>
           <div class="bg-slate-900/80 p-4 rounded-2xl border-2 border-slate-800">
             <label class="block text-sm font-bold text-slate-200 mb-2">2. 相異電荷會：</label>
-            <input type="text" id="ans2" placeholder="例如：吸引" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-base font-bold text-cyan-200 focus:border-cyan-400 outline-none">
+            <input type="text" id="ans2" placeholder="請填入作用現象" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-base font-bold text-cyan-200 focus:border-cyan-400 outline-none">
           </div>
           <div class="bg-slate-900/80 p-4 rounded-2xl border-2 border-slate-800">
             <label class="block text-sm font-bold text-slate-200 mb-2">3. 金屬屬於：</label>
-            <input type="text" id="ans3" placeholder="例如：導體" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-base font-bold text-cyan-200 focus:border-cyan-400 outline-none">
+            <input type="text" id="ans3" placeholder="請填入導電分類" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-base font-bold text-cyan-200 focus:border-cyan-400 outline-none">
           </div>
           <div class="bg-slate-900/80 p-4 rounded-2xl border-2 border-slate-800">
             <label class="block text-sm font-bold text-slate-200 mb-2">4. 負電棒靠近金屬球時，近端感應：</label>
-            <input type="text" id="ans4" placeholder="例如：正電" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-base font-bold text-cyan-200 focus:border-cyan-400 outline-none">
+            <input type="text" id="ans4" placeholder="請填入感應電性" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-base font-bold text-cyan-200 focus:border-cyan-400 outline-none">
           </div>
         </div>
       </div>
@@ -201,137 +199,4 @@
       gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    function playAlarmSound() {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-      for (let i = 0; i < 4; i++) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(800, now + i * 0.4);
-        osc.frequency.linearRampToValueAtTime(400, now + i * 0.4 + 0.35);
-        gain.gain.setValueAtTime(0.12, now + i * 0.4);
-        gain.gain.linearRampToValueAtTime(0.01, now + i * 0.4 + 0.35);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.4);
-        osc.stop(now + i * 0.4 + 0.38);
-      }
-    }
-
-    function checkStoredProgress() {
-      const labs = ['lab01', 'lab02', 'lab03', 'lab04'];
-      let completedCount = 0;
-      labs.forEach((l, idx) => {
-        const isDone = localStorage.getItem(`${l}_completed`) === 'true';
-        const box = document.getElementById(`status-${l}`);
-        if (isDone) {
-          completedCount++;
-          box.className = 'p-3.5 rounded-2xl border-2 border-emerald-500/60 bg-emerald-950/40 text-emerald-300 flex items-center justify-between font-bold';
-          box.querySelector('i').className = 'fa-solid fa-check-circle text-emerald-400 text-lg';
-          const storedKey = localStorage.getItem(`${l}_key`);
-          if (storedKey) {
-            document.getElementById(`key0${idx + 1}`).value = storedKey;
-          }
-        }
-      });
-      document.getElementById('progressSummary').innerText = `已完成 ${completedCount} / 4 項實驗`;
-    }
-    checkStoredProgress();
-
-    function autoFillTestData() {
-      document.getElementById('key01').value = 'ELECTRONS-TRANSFER-01';
-      document.getElementById('key02').value = 'COULOMB-ATTRACT-REPEL-02';
-      document.getElementById('key03').value = 'FREE-ELECTRONS-FLOW-03';
-      document.getElementById('key04').value = 'INDUCTION-NEAR-OPPOSITE-04';
-      document.getElementById('ans1').value = '負電';
-      document.getElementById('ans2').value = '吸引';
-      document.getElementById('ans3').value = '導體';
-      document.getElementById('ans4').value = '正電';
-      playBeep(600, 0.1);
-    }
-
-    let verifyTry = 0;
-
-    function verifyCredentials() {
-      const k1 = document.getElementById('key01').value.trim().toUpperCase();
-      const k2 = document.getElementById('key02').value.trim().toUpperCase();
-      const k3 = document.getElementById('key03').value.trim().toUpperCase();
-      const k4 = document.getElementById('key04').value.trim().toUpperCase();
-
-      const a1 = document.getElementById('ans1').value.trim();
-      const a2 = document.getElementById('ans2').value.trim();
-      const a3 = document.getElementById('ans3').value.trim();
-      const a4 = document.getElementById('ans4').value.trim();
-
-      const keysValid = (
-        k1 === 'ELECTRONS-TRANSFER-01' &&
-        k2 === 'COULOMB-ATTRACT-REPEL-02' &&
-        k3 === 'FREE-ELECTRONS-FLOW-03' &&
-        k4 === 'INDUCTION-NEAR-OPPOSITE-04'
-      );
-
-      const ans1Valid = a1.includes('負') || a1.toLowerCase().includes('negative') || a1 === '-';
-      const ans2Valid = a2.includes('吸');
-      const ans3Valid = a3.includes('導');
-      const ans4Valid = a4.includes('正') || a4.toLowerCase().includes('positive') || a4 === '+';
-
-      verifyTry++;
-      const summary = `氣球:${a1} | 電荷:${a2} | 金屬:${a3} | 感應:${a4}`;
-      if (keysValid && ans1Valid && ans2Valid && ans3Valid && ans4Valid) {
-        sendLog("FINAL_TERMINAL", summary, "ACCESS_GRANTED", verifyTry);
-      } else {
-        sendLog("FINAL_TERMINAL", summary, keysValid ? "ANS_ERROR" : "KEY_ERROR", verifyTry);
-      }
-
-      if (!keysValid) {
-        playBeep(220, 0.3, 'sawtooth');
-        alert('💡 金鑰代碼填寫不完整或有誤喔！請回各實驗室確認金鑰。');
-        return;
-      }
-
-      if (!ans1Valid || !ans2Valid || !ans3Valid || !ans4Valid) {
-        playBeep(220, 0.3, 'sawtooth');
-        alert('💡 研究發現的答案不太對喔！請檢查四個填空是否符合實驗觀察。');
-        return;
-      }
-
-      triggerAccessSequence();
-    }
-
-    function triggerAccessSequence() {
-      playBeep(523, 0.15);
-      setTimeout(() => playBeep(659, 0.15), 120);
-      setTimeout(() => playBeep(784, 0.15), 240);
-      setTimeout(() => playBeep(1046, 0.4), 360);
-
-      const modal = document.getElementById('overlayModal');
-      const grantedCard = document.getElementById('grantedCard');
-      const alarmCard = document.getElementById('alarmCard');
-
-      modal.classList.remove('hidden');
-      grantedCard.classList.remove('hidden');
-      alarmCard.classList.add('hidden');
-
-      setTimeout(() => {
-        grantedCard.classList.add('hidden');
-        alarmCard.classList.remove('hidden');
-        playAlarmSound();
-      }, 2000);
-    }
-
-    function copyClearanceCode() {
-      const code = 'CLEARANCE-LV1-CIRCUIT-FAIL';
-      sendLog("COPY_KEY", `複製緊急通行碼: ${code}`, "COMPLETED");
-      navigator.clipboard.writeText(code).then(() => {
-        alert('🚨 緊急通行碼已複製：' + code + '\n快回 3D 展間進入 MISSION 1 電路修復區！');
-      });
-    }
-  </script>
-</body>
-</html>
+      gain
