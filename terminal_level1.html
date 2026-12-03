@@ -156,10 +156,14 @@
   </div>
 
   <script>
-    // 1. 記錄器設定（放在 <script> 最上方）
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxAbZrcJfN_9xSjn2SyH0vX_iCQSsoQ3e9G1CcbtkKMRuVGqMIF-QnXhhiae0pm1JgK/exec";
     const urlParams = new URLSearchParams(window.location.search);
+    
+    const STUDENT_CLASS = localStorage.getItem('physics_student_class') || '';
+    const STUDENT_SEAT = localStorage.getItem('physics_student_seat') || '';
+    const STUDENT_NAME = localStorage.getItem('physics_student_name') || '';
     const STUDENT_ID = urlParams.get('id') || localStorage.getItem('physics_student_id') || '未登入訪客';
+    
     const ENTER_TIME = Date.now();
     const CURRENT_STATION = "TERMINAL_LV1"; 
 
@@ -173,6 +177,9 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           timestamp: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
+          class_name: STUDENT_CLASS,
+          seat_num: STUDENT_SEAT,
+          student_name: STUDENT_NAME,
           student_id: STUDENT_ID,
           station_id: CURRENT_STATION,
           action_type: actionType,
@@ -249,11 +256,9 @@
       playBeep(600, 0.1);
     }
 
-    // 2. 宣告驗證次數變數（放在函式外面）
     let verifyTry = 0;
 
     function verifyCredentials() {
-      // 3. 先讀取輸入值並判斷對錯
       const k1 = document.getElementById('key01').value.trim().toUpperCase();
       const k2 = document.getElementById('key02').value.trim().toUpperCase();
       const k3 = document.getElementById('key03').value.trim().toUpperCase();
@@ -276,7 +281,6 @@
       const ans3Valid = a3.includes('導');
       const ans4Valid = a4.includes('正') || a4.toLowerCase().includes('positive') || a4 === '+';
 
-      // 4. 取得變數與結果後，再送出記錄！
       verifyTry++;
       const summary = `氣球:${a1} | 電荷:${a2} | 金屬:${a3} | 感應:${a4}`;
       if (keysValid && ans1Valid && ans2Valid && ans3Valid && ans4Valid) {
