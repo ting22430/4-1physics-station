@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SECURITY GATE // 能源控制室安全閘門</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Zen Maru Gothic', 'Fredoka', sans-serif; }
+    .font-num { font-family: 'Fredoka', 'Zen Maru Gothic', sans-serif; }
+    .scanline {
+      background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.25) 51%);
+      background-size: 100% 4px;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(244, 63, 94, 0.8); box-shadow: 0 0 40px rgba(244, 63, 94, 0.3); }
+      50% { border-color: rgba(251, 191, 36, 0.9); box-shadow: 0 0 60px rgba(251, 191, 36, 0.4); }
+    }
+    .gate-locked-glow {
+      animation: pulseBorder 2.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-[#050b14] text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 select-none overflow-x-hidden scanline">
+
+  <!-- 狀態一：閘門上鎖中 -->
+  <div id="lockedGateCard" class="w-full max-w-lg bg-[#13080c] border-2 border-rose-500/80 rounded-3xl p-6 md:p-8 text-center gate-locked-glow transition-all duration-500">
+    <div class="w-20 h-20 rounded-2xl bg-rose-500/20 border-2 border-rose-400 mx-auto flex items-center justify-center text-rose-400 text-4xl mb-4 animate-pulse">
+      <i class="fa-solid fa-shield-halved"></i>
+    </div>
+
+    <span class="text-xs font-num font-bold text-rose-300 tracking-widest uppercase bg-rose-950 px-3 py-1 rounded-full border border-rose-500/50">
+      SECTOR GATE // MISSION 01
+    </span>
+
+    <h1 class="text-2xl md:text-3xl font-black text-white mt-3 tracking-wide">
+      ⚡ 能源控制室安全閘門
+    </h1>
+
+    <p class="text-sm text-slate-300 font-bold mt-2 leading-relaxed">
+      前方通往「<span class="text-amber-300">MISSION 1｜電路修復系統</span>」的氣密閘門已鎖定。<br>
+      請先完成 4 座實驗室並通過 <span class="text-cyan-300">認證總控台</span> 取得緊急通行碼！
+    </p>
+
+    <!-- 顯示目前識別到的研究員資訊 -->
+    <div class="mt-4 bg-slate-900/90 border border-slate-700 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-300 flex items-center justify-between">
+      <span><i class="fa-solid fa-user-astronaut text-cyan-400 mr-1.5"></i>目前研究員：</span>
+      <span id="researcherBadge" class="text-cyan-300 font-black">讀取中...</span>
+    </div>
+
+    <!-- 通行碼輸入框 -->
+    <div class="w-full mt-5">
+      <label class="block text-left text-xs font-bold text-rose-300 mb-1.5 ml-1">
+        🔑 請貼上或輸入緊急通行碼：
+      </label>
+      <input type="text" id="clearanceInput" placeholder="CLEARANCE-LV1-..." class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-3.5 text-base md:text-lg font-num font-black text-amber-300 focus:border-amber-400 outline-none uppercase tracking-wider shadow-inner">
+    </div>
+
+    <button onclick="unlockSectorGate()" class="mt-5 w-full py-4 bg-gradient-to-r from-rose-600 via-red-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black rounded-2xl text-base md:text-lg shadow-xl transition-all flex items-center justify-center gap-2">
+      <i class="fa-solid fa-key"></i> 驗證通行碼並開啟閘門
+    </button>
+
+    <div class="mt-4 text-xs text-slate-400 font-bold">
+      還沒拿到通行碼？請先前往大門旁的「電腦終端機」進行研究員認證。
+    </div>
+  </div>
+
+  <!-- 狀態二：閘門解鎖成功（榮譽證書 + 下一關傳送） -->
+  <div id="unlockedGateCard" class="hidden w-full max-w-lg bg-[#071815] border-4 border-emerald-400 rounded-3xl p-6 md:p-8 text-center shadow-[0_0_80px_rgba(16,185,129,0.5)]">
+    <div class="w-24 h-24 rounded-full bg-emerald-500/20 border-4 border-emerald-400 mx-auto flex items-center justify-center text-emerald-300 text-5xl mb-4 animate-bounce">
+      <i class="fa-solid fa-door-open"></i>
+    </div>
+
+    <span class="text-xs font-num font-bold text-emerald-300 tracking-widest uppercase bg-emerald-950 px-3 py-1 rounded-full border border-emerald-400/50">
+      GATE UNLOCKED // ACCESS GRANTED
+    </span>
+
+    <h2 class="text-2xl md:text-3xl font-black text-white mt-3">
+      🎉 能源閘門已全面開啟！
+    </h2>
+
+    <div class="mt-5 p-5 rounded-2xl bg-slate-900/90 border-2 border-emerald-500/50 text-left space-y-2">
+      <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider">LEVEL 1 通關認證紀錄</div>
+      <div class="text-base font-black text-white" id="certStudentInfo">研究員：--</div>
+      <div class="text-xs font-bold text-slate-300">完成項目：靜電學四大微觀實驗 & 總控台認證</div>
+      <div class="text-xs font-num font-bold text-amber-300" id="certTimestamp">通關時間：--</div>
+    </div>
+
+    <!-- 下一關傳送按鈕（若有設定 NEXT_MISSION_URL 會顯示） -->
+    <div id="nextMissionBox" class="mt-6">
+      <a id="nextMissionBtn" href="#" target="_blank" class="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black rounded-2xl text-base md:text-lg shadow-xl transition-all flex items-center justify-center gap-2">
+        <i class="fa-solid fa-rocket"></i> 前往 MISSION 1｜電路修復區
+      </a>
+    </div>
+
+    <p class="mt-4 text-xs text-slate-400 font-bold">
+      ✨ 系統已將你的最終通關紀錄傳送給老師，可截圖此畫面留存！
+    </p>
+  </div>
+
+  <script>
+    // ==========================================
+    // 【老師設定區】若有下一關展間或學習單網址，請貼在下方引號內
+    // 若留空 ""，解鎖後會自動隱藏傳送按鈕，直接當作「最終通關證書」使用
+    // ==========================================
+    const NEXT_MISSION_URL = ""; 
+
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxAbZrcJfN_9xSjn2SyH0vX_iCQSsoQ3e9G1CcbtkKMRuVGqMIF-QnXhhiae0pm1JgK/exec";
+    const REQUIRED_CLEARANCE = "CLEARANCE-LV1-CIRCUIT-FAIL";
+
+    const STUDENT_CLASS = localStorage.getItem('physics_student_class') || '';
+    const STUDENT_SEAT = localStorage.getItem('physics_student_seat') || '';
+    const STUDENT_NAME = localStorage.getItem('physics_student_name') || '';
+    const STUDENT_ID = localStorage.getItem('physics_student_id') || '未登入訪客';
+    const ENTER_TIME = Date.now();
+    const CURRENT_STATION = "MISSION_1_GATE";
+
+    // 顯示研究員資訊
+    const displayInfo = (STUDENT_CLASS && STUDENT_NAME) 
+      ? `${STUDENT_CLASS}班 ${STUDENT_SEAT}號 ${STUDENT_NAME}` 
+      : STUDENT_ID;
+    document.getElementById('researcherBadge').innerText = displayInfo;
+
+    // 檢查是否有設定下一關網址
+    if (NEXT_MISSION_URL && NEXT_MISSION_URL.startsWith("http")) {
+      document.getElementById('nextMissionBtn').href = NEXT_MISSION_URL;
+    } else {
+      document.getElementById('nextMissionBox').classList.add('hidden');
+    }
+
+    function sendLog(actionType, detail, result = "INFO", attempt = 1) {
+      if (!GAS_URL.startsWith("http")) return;
+      const durationSec = Math.round((Date.now() - ENTER_TIME) / 1000);
+
+      fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          timestamp: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
+          class_name: STUDENT_CLASS,
+          seat_num: STUDENT_SEAT,
+          student_name: STUDENT_NAME,
+          student_id: STUDENT_ID,
+          station_id: CURRENT_STATION,
+          action_type: actionType,
+          action_detail: detail,
+          result: result,
+          attempt_count: attempt,
+          duration_sec: durationSec
+        })
+      }).catch(e => console.warn("記錄傳送失敗:", e));
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type = 'sine', duration = 0.2) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    let gateTry = 0;
+
+    function unlockSectorGate() {
+      const input = document.getElementById('clearanceInput').value.trim().toUpperCase();
+      gateTry++;
+
+      if (input === REQUIRED_CLEARANCE) {
+        const nowStr = new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" });
+        sendLog("GATE_UNLOCKED", "成功開啟能源控制室安全閘門", "FINAL_CLEAR", gateTry);
+
+        // 播放開門勝利音效
+        playTone(523, 'sine', 0.15);
+        setTimeout(() => playTone(659, 'sine', 0.15), 120);
+        setTimeout(() => playTone(784, 'sine', 0.15), 240);
+        setTimeout(() => playTone(1046, 'sine', 0.45), 360);
+
+        document.getElementById('certStudentInfo').innerText = `研究員：${displayInfo}`;
+        document.getElementById('certTimestamp').innerText = `通關時間：${nowStr}`;
+
+        document.getElementById('lockedGateCard').classList.add('hidden');
+        document.getElementById('unlockedGateCard').classList.remove('hidden');
+      } else {
+        sendLog("GATE_ATTEMPT", `錯誤通行碼: ${input || '空白'}`, "DENIED", gateTry);
+        playTone(180, 'sawtooth', 0.3);
+        alert('❌ 通行碼錯誤！請先通過大門旁的「認證總控台」取得緊急通行碼。');
+      }
+    }
+
+    document.getElementById('clearanceInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlockSectorGate();
+    });
+  </script>
+</body>
+</html>
