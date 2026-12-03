@@ -20,7 +20,7 @@
 </head>
 <body class="bg-[#050b14] text-slate-100 min-h-screen flex flex-col select-none overflow-x-hidden scanline">
 
-  <!-- 3D 展間入場密碼鎖屏 (Lockout Gate) -->
+  <!-- 3D 展間入場密碼鎖屏 -->
   <div id="securityGateModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050b14]/95 backdrop-blur-md">
     <div class="bg-[#091a18] border-2 border-emerald-400 rounded-3xl p-6 md:p-8 w-full max-w-md shadow-[0_0_60px_rgba(16,185,129,0.3)] text-center flex flex-col items-center">
       <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-300 text-3xl mb-4 animate-pulse">
@@ -33,7 +33,11 @@
       </p>
 
       <div class="w-full mt-5 flex flex-col gap-3">
-        <input type="text" id="gateStudentName" placeholder="請輸入班級座號姓名 (如 80501王小明)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-2.5 text-base font-bold text-white focus:border-emerald-400 outline-none shadow-inner">
+        <div class="grid grid-cols-3 gap-2">
+          <input type="text" id="gateClass" placeholder="班級(805)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-2 py-2.5 text-sm font-bold text-white focus:border-emerald-400 outline-none shadow-inner">
+          <input type="number" id="gateSeat" placeholder="座號(01)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-2 py-2.5 text-sm font-bold text-white focus:border-emerald-400 outline-none font-num shadow-inner">
+          <input type="text" id="gateName" placeholder="姓名" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-2 py-2.5 text-sm font-bold text-white focus:border-emerald-400 outline-none shadow-inner">
+        </div>
         <input type="text" id="gatePasscodeInput" placeholder="請輸入 4 位數密碼 (如 1234)" class="w-full text-center bg-slate-900 border-2 border-slate-700 rounded-2xl px-4 py-3 text-lg font-num font-black text-emerald-300 focus:border-emerald-400 outline-none uppercase tracking-widest shadow-inner">
       </div>
 
@@ -138,7 +142,12 @@
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxAbZrcJfN_9xSjn2SyH0vX_iCQSsoQ3e9G1CcbtkKMRuVGqMIF-QnXhhiae0pm1JgK/exec";
     const urlParams = new URLSearchParams(window.location.search);
+    
+    let STUDENT_CLASS = localStorage.getItem('physics_student_class') || '';
+    let STUDENT_SEAT = localStorage.getItem('physics_student_seat') || '';
+    let STUDENT_NAME = localStorage.getItem('physics_student_name') || '';
     let STUDENT_ID = urlParams.get('id') || localStorage.getItem('physics_student_id') || '未登入訪客';
+    
     const ENTER_TIME = Date.now();
     const CURRENT_STATION = "LAB_04"; 
 
@@ -152,6 +161,9 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           timestamp: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
+          class_name: STUDENT_CLASS,
+          seat_num: STUDENT_SEAT,
+          student_name: STUDENT_NAME,
           student_id: STUDENT_ID,
           station_id: CURRENT_STATION,
           action_type: actionType,
@@ -178,14 +190,13 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    // 3D 展間入場密碼驗證
     const REQUIRED_PASSCODE = "7714";
 
     function checkGatePasscode() {
-      const savedName = localStorage.getItem('physics_student_id');
-      if (savedName) {
-        document.getElementById('gateStudentName').value = savedName;
-      }
+      if (localStorage.getItem('physics_student_class')) document.getElementById('gateClass').value = localStorage.getItem('physics_student_class');
+      if (localStorage.getItem('physics_student_seat')) document.getElementById('gateSeat').value = localStorage.getItem('physics_student_seat');
+      if (localStorage.getItem('physics_student_name')) document.getElementById('gateName').value = localStorage.getItem('physics_student_name');
+
       if (sessionStorage.getItem('lab04_unlocked') === 'true') {
         document.getElementById('securityGateModal').classList.add('hidden');
       }
@@ -193,17 +204,29 @@
     checkGatePasscode();
 
     function verifyGatePasscode() {
-      const nameVal = document.getElementById('gateStudentName').value.trim();
-      if (!nameVal) {
+      const clsVal = document.getElementById('gateClass').value.trim();
+      const seatRaw = document.getElementById('gateSeat').value.trim();
+      const nameVal = document.getElementById('gateName').value.trim();
+
+      if (!clsVal || !seatRaw || !nameVal) {
         playTone(180, 'sawtooth', 0.25);
-        alert('⚠️ 請先填寫你的「班級座號姓名」再解鎖喔！');
+        alert('⚠️ 請完整填寫「班級」、「座號」與「姓名」再解鎖喔！');
         return;
       }
 
+      const seatVal = seatRaw.padStart(2, '0');
       const input = document.getElementById('gatePasscodeInput').value.trim().toUpperCase();
       if (input === REQUIRED_PASSCODE || input === "CORE-7714") {
-        localStorage.setItem('physics_student_id', nameVal);
-        STUDENT_ID = nameVal;
+        STUDENT_CLASS = clsVal;
+        STUDENT_SEAT = seatVal;
+        STUDENT_NAME = nameVal;
+        STUDENT_ID = `${clsVal}_${seatVal}_${nameVal}`;
+
+        localStorage.setItem('physics_student_class', STUDENT_CLASS);
+        localStorage.setItem('physics_student_seat', STUDENT_SEAT);
+        localStorage.setItem('physics_student_name', STUDENT_NAME);
+        localStorage.setItem('physics_student_id', STUDENT_ID);
+
         sendLog("UNLOCK_GATE", "輸入3D展間密碼解鎖成功", "SUCCESS");
         
         playTone(523, 'sine', 0.1);
