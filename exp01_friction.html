@@ -1,3 +1,31 @@
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxAbZrcJfN_9xSjn2SyH0vX_iCQSsoQ3e9G1CcbtkKMRuVGqMIF-QnXhhiae0pm1JgK/exec";
+
+const urlParams = new URLSearchParams(window.location.search);
+const STUDENT_ID = urlParams.get('id') || localStorage.getItem('physics_student_id') || '未登入訪客';
+const ENTER_TIME = Date.now();
+
+const CURRENT_STATION = "LAB_01"; 
+
+function sendLog(actionType, detail, result = "INFO", attempt = 1) {
+  if (!GAS_URL.startsWith("http")) return;
+  const durationSec = Math.round((Date.now() - ENTER_TIME) / 1000);
+  
+  fetch(GAS_URL, {
+    method: "POST",
+    mode: "no-cors", 
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      timestamp: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
+      student_id: STUDENT_ID,
+      station_id: CURRENT_STATION,
+      action_type: actionType,
+      action_detail: detail,
+      result: result,
+      attempt_count: attempt,
+      duration_sec: durationSec
+    })
+  }).catch(e => console.warn("記錄傳送失敗:", e));
+}
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -192,6 +220,8 @@
     function verifyGatePasscode() {
       const input = document.getElementById('gatePasscodeInput').value.trim().toUpperCase();
       if (input === REQUIRED_PASSCODE || input === "RUB-4101") {
+        sendLog("UNLOCK_GATE", "輸入3D展間密碼解鎖成功", "SUCCESS");
+        
         playTone(523, 'sine', 0.1);
         setTimeout(() => playTone(659, 'sine', 0.15), 100);
         setTimeout(() => playTone(784, 'sine', 0.25), 200);
@@ -332,6 +362,8 @@
     function endDrag() { isDragging = false; }
 
     function registerFrictionCycle(wRect, bRect) {
+      sendLog("FRICTION_RUB", `完成第 ${frictionCount} 次摩擦`, "PROGRESS");
+      
       if (frictionCount >= 3) return;
       frictionCount++;
       playTone(450 + frictionCount * 120, 'sawtooth', 0.2);
@@ -372,8 +404,14 @@
         bStatus.className = 'mt-2 text-sm font-bold text-cyan-300 bg-cyan-950/80 px-2 py-0.5 rounded-lg text-center';
       }
     }
-
+    
+    let quizTry = 0;
+    
     function checkAnswer(idx) {
+      quizTry++;
+const labels = ["A.質子跳到毛布", "B.電子從毛布到氣球", "C.正電荷憑空產生", "D.氣球弄丟質子"];
+sendLog("QUIZ_SUBMIT", labels[idx], idx === 1 ? "PASS" : "MISCONCEPTION", quizTry);
+      
       const btns = document.querySelectorAll('#quizOptions button');
       btns.forEach(b => b.classList.remove('border-emerald-400', 'border-rose-400', 'bg-emerald-950/60', 'bg-rose-950/60'));
       if (idx === 1) {
@@ -391,6 +429,8 @@
     }
 
     function copyKey(keyText) {
+      sendLog("COPY_KEY", `複製金鑰: ${keyText}`, "COMPLETED");
+      
       navigator.clipboard.writeText(keyText).then(() => {
         alert('✨ 金鑰代碼已複製：' + keyText + '\n趕快返回 3D 展間或前往認證終端機！');
       });
