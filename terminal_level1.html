@@ -222,6 +222,13 @@
     }
 
     function verifyCredentials() {
+      verifyTry++;
+const summary = `氣球:${a1} | 電荷:${a2} | 金屬:${a3} | 感應:${a4}`;
+if (keysValid && ans1Valid && ans2Valid && ans3Valid && ans4Valid) {
+  sendLog("FINAL_TERMINAL", summary, "ACCESS_GRANTED", verifyTry);
+} else {
+  sendLog("FINAL_TERMINAL", summary, keysValid ? "ANS_ERROR" : "KEY_ERROR", verifyTry);
+}
       const k1 = document.getElementById('key01').value.trim().toUpperCase();
       const k2 = document.getElementById('key02').value.trim().toUpperCase();
       const k3 = document.getElementById('key03').value.trim().toUpperCase();
